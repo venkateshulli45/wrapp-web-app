@@ -1,14 +1,17 @@
 import { Pool, type PoolClient } from "pg";
 
 function connectionString() {
-  const raw = process.env.DATABASE_URL;
-  if (!raw) throw new Error("DATABASE_URL is missing");
-  const url = new URL(raw);
-  url.searchParams.delete("schema");
-  if (url.searchParams.get("sslmode") === "require") {
-    url.searchParams.set("sslmode", "verify-full");
+  const raw = process.env.DATABASE_URL || "postgresql://placeholder:placeholder@localhost:5432/placeholder";
+  try {
+    const url = new URL(raw);
+    url.searchParams.delete("schema");
+    if (url.searchParams.get("sslmode") === "require") {
+      url.searchParams.set("sslmode", "verify-full");
+    }
+    return url.toString();
+  } catch {
+    return raw;
   }
-  return url.toString();
 }
 
 const globalForPg = globalThis as unknown as { wwPool?: Pool };

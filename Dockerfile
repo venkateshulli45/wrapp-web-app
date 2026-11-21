@@ -1,7 +1,6 @@
 # Multi-stage Dockerfile for Next.js 16 Standalone
-# 1. Base image
-FROM node:20-alpine AS base
-RUN apk add --no-cache libc6-compat
+# 1. Base image (Debian slim for glibc and Turbopack compatibility)
+FROM node:20-slim AS base
 WORKDIR /app
 
 # 2. Install dependencies
@@ -17,11 +16,12 @@ COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
+ENV DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder"
 
 RUN npm run build
 
 # 4. Production Runner
-FROM node:20-alpine AS runner
+FROM node:20-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
